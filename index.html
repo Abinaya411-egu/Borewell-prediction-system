@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Borewell Smart App</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(to right, #36d1dc, #5b86e5);
+      color: white;
+    }
+
+    .box {
+      background: white;
+      color: black;
+      width: 330px;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 15px;
+    }
+
+    input, button, select {
+      width: 90%;
+      padding: 10px;
+      margin: 10px;
+      border-radius: 5px;
+    }
+
+    button {
+      background: red;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    canvas {
+      margin-top: 20px;
+    }
+  </style>
+
+</head>
+
+<body>
+
+<h2 id="title">💧 Borewell Prediction</h2>
+
+<div class="box">
+
+<select id="lang" onchange="changeLang()">
+  <option value="en">English</option>
+  <option value="ta">தமிழ்</option>
+</select>
+
+<input id="current" placeholder="Current Level (cm)">
+<input id="drop" placeholder="Daily Drop (cm)">
+<input id="max" value="25" placeholder="Max Depth">
+
+<button onclick="predict()">Predict</button>
+<button onclick="autoFill()">Auto Simulation</button>
+
+<h3 id="result"></h3>
+<h3 id="status"></h3>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<script>
+
+let chart;
+
+// Prediction
+function predict() {
+
+  let c = parseFloat(document.getElementById("current").value);
+  let d = parseFloat(document.getElementById("drop").value);
+  let m = parseFloat(document.getElementById("max").value);
+
+  if (isNaN(c) || isNaN(d) || isNaN(m)) {
+    alert("Enter values");
+    return;
+  }
+
+  let days = (m - c) / d;
+
+  document.getElementById("result").innerHTML =
+    "Days Left: " + days.toFixed(1);
+
+  let status = days > 10 ? "SAFE" : days > 5 ? "WARNING" : "CRITICAL";
+
+  document.getElementById("status").innerHTML =
+    "Status: " + status;
+
+  drawChart(c, d, m);
+}
+
+// Graph
+function drawChart(c, d, m) {
+
+  let levels = [];
+  let labels = [];
+
+  let value = c;
+
+  for (let i = 0; i < 10; i++) {
+    levels.push(value);
+    labels.push("Day " + (i+1));
+    value += d;
+  }
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Water Level",
+        data: levels,
+        borderWidth: 2
+      }]
+    }
+  });
+}
+
+// Auto simulation
+function autoFill() {
+  document.getElementById("current").value = 12;
+  document.getElementById("drop").value = 2;
+  document.getElementById("max").value = 25;
+}
+
+// Language switch
+function changeLang() {
+
+  let lang = document.getElementById("lang").value;
+
+  if (lang === "ta") {
+    document.getElementById("title").innerHTML = "💧 கிணறு கணிப்பு";
+  } else {
+    document.getElementById("title").innerHTML = "💧 Borewell Prediction";
+  }
+}
+
+</script>
+
+</body>
+</html>
